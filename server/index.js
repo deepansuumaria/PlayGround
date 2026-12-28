@@ -155,7 +155,7 @@ const server = http.createServer((req, res) => {
 });
 const wss = new WebSocketServer({ server, maxPayload: 4096 });
 wss.on('connection', (ws) => {
-  const peer = { ws, name: 'Ranger', room: null, player: null, readyState: WebSocket.OPEN, send: data => send(peer, data) };
+  const peer = { ws, name: 'Ranger', room: null, player: null, get readyState() { return ws.readyState; } };
   ws.on('message', raw => {
     let msg; try { msg = JSON.parse(raw.toString()); } catch { return; }
     if (!msg || typeof msg.type !== 'string') return;
@@ -168,6 +168,8 @@ wss.on('connection', (ws) => {
       else { if (!queue.includes(peer)) queue.push(peer); send(peer, { type: 'queue', message: 'Searching for an opponent…' }); }
       return;
     }
+    if (msg.type === 'cancel-queue') { const i = queue.indexOf(peer); if (i >= 0) queue.splice(i, 1); return; }
+    if (msg.type === 'leave') { leaveRoom(peer); return; }
     if (msg.type === 'input' && peer.room && peer.player) applyInput(peer.room, peer.player, msg, Date.now());
   });
   ws.on('close', () => { const i = queue.indexOf(peer); if (i >= 0) queue.splice(i, 1); leaveRoom(peer); });
