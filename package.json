@@ -1,0 +1,15 @@
+{
+  "name": "duel-arena",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cross-platform real-time 1v1 arena shooter",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "check": "node --check server/index.js && node --check client/src/main.js && node --check client/src/game.js && node --check client/src/network.js && node --check client/src/maps.js"
+  },
+  "dependencies": {
+    "three": "^0.170.0",
+    "ws": "^8.18.0"
+  }
+}
